@@ -172,6 +172,7 @@ id.data.frame <- function(x, print_msgs = TRUE, lav_fun = "sem",
       ),
       partable = partable,
       lav_fun = lav_fun,
+      scaling = NULL,
       print_options = list(
         print_msgs = print_msgs,
         na_rule_policy = "hide"

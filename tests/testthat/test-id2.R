@@ -20,7 +20,7 @@ test_that("id2 returns the two-step object structure", {
   )
 
   expect_s3_class(out, "semid2")
-  expect_named(out, c("id_model_type", "id_cfa", "id_reg", "partable", "lav_fun", "print_options"))
+  expect_named(out, c("id_model_type", "id_cfa", "id_reg", "partable", "lav_fun", "scaling", "print_options"))
   expect_s3_class(out$id_cfa, "semid")
   expect_s3_class(out$id_reg, "semid")
 })

@@ -289,6 +289,11 @@ print.semid2 <- function(
 
   cat("\n")
 
+  if (!is.null(x$scaling)) {
+    cat(strrep("-", window), "\n\n")
+    print(x$scaling, ...)
+  }
+
   invisible(x)
 
 }

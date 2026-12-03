@@ -286,13 +286,18 @@ scaling.default <- function(x, lav_fun = "sem", print_msgs = TRUE, lv = NULL,
 #' @export
 scaling.semid2 <- function(x, lav_fun = "sem", print_msgs = TRUE, lv = NULL,
                            return_type = c("object", "logical"), ...) {
-  print.semid2(x)
-  cat("\n")
-  scaling(
+  scaling_out <- scaling.data.frame(
     x = x$partable,
     lav_fun = lav_fun,
     print_msgs = print_msgs,
     lv = lv,
-    return_type = return_type
+    return_type = return_type,
+    ...
   )
+  if (identical(return_type, "logical")) {
+    return(scaling_out)
+  } else {
+    x$scaling <- scaling_out
+    return(x)
+  }
 }
