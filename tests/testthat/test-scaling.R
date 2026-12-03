@@ -30,6 +30,41 @@ test_that("scaling returns logical and object outputs", {
   expect_false(object_out$Scaling[[1]]$mean_structure)
 })
 
+test_that("explicit equality constraints reduce free parameter counts", {
+  partable <- lavaan::lavaanify(
+    test_models$sem_explicit_equalities$model,
+    warn = FALSE,
+    auto = FALSE,
+    model.type = "sem"
+  )
+
+  expect_equal(get_ntheta(partable), 13)
+
+  redundant_constraint_partable <- lavaan::lavaanify(
+    paste(test_models$sem_explicit_equalities$model, "l11 == l31", sep = "\n"),
+    warn = FALSE,
+    auto = FALSE,
+    model.type = "sem"
+  )
+  expect_equal(get_ntheta(redundant_constraint_partable), 13)
+
+  fixed_loading_partable <- lavaan::lavaanify(
+    "L =~ a*x + b*y\nL ~~ NA*L\na == 1",
+    warn = FALSE,
+    auto = FALSE,
+    model.type = "sem"
+  )
+  expect_equal(get_ntheta(fixed_loading_partable), 2)
+
+  labeled_equality_partable <- lavaan::lavaanify(
+    "L =~ a*x + a*y\nL ~~ NA*L",
+    warn = FALSE,
+    auto = FALSE,
+    model.type = "sem"
+  )
+  expect_equal(get_ntheta(labeled_equality_partable), 2)
+})
+
 test_that("scaling printing shows mean structure and the revised messages", {
   pass_out <- capture.output(
     print(

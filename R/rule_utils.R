@@ -248,20 +248,16 @@ add_rule_msgs <- function(msgs = NA_character_, new_msgs, levels = NULL) {
   out
 }
 
-# More advanced version of lavaan::lav_partable_npar() that
-# accounts for equality constraints
+# Count free parameters after independent equality constraints.
 #' @noRd
 get_ntheta <- function(partable) {
-  # select rows with free parameters
-  free_rows <- partable$free > 0
-  # extract user-supplied labels (matching ones indicate equality constraints)
-  keys <- partable$label[free_rows]
-  # select internal labels for remaining parameters
-  na_key_plabels <- partable$plabel[free_rows][is.na(keys) | keys == ""]
-  # fill in missing keys with internal labels
-  keys[is.na(keys) | keys == ""] <- na_key_plabels
-  # count unique keys only--user supplied equalities are not double-counted
-  length(unique(keys))
+  npar <- lavaan::lav_pt_npar(partable)
+  if (npar == 0L) {
+    return(0L)
+  }
+  theta <- seq_len(npar) / (npar + 1)
+  constraints <- lavaan::lav_con_parse(partable, theta = theta)
+  npar - qr(constraints$ceq.JAC)$rank
 }
 
 # wrapper for lavaan::lav_partable_ndat() in case it ever needs to be modified

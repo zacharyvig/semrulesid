@@ -1,0 +1,53 @@
+---
+title: "Example Models Using `semrulesid`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Example Models Using `semrulesid`}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(semrulesid)
+```
+
+
+```{r}
+# Wheaton, B., Muthén, B., Alwin, D.F., & Summers, G.F. (1977). Assessing Reliability and Stability in Panel Models. Sociological Methodology, 8, 84.
+
+# Figure 6. SES and Alienation Panel Model
+
+panel <- "
+  X1 =~ l11*a1 + l12*p1
+  X2 =~ l21*a2 + l22*p2
+  X3 =~ l31*a3 + l32*p3
+  
+  l11 == l21
+  l21 == l31
+  l12 == l22
+  l22 == l32
+  
+  X1 ~~ 1*X1
+  
+  X2 ~ X1
+  X3 ~ X2
+  
+  a1 ~~ a2 + a3
+  p1 ~~ p2 + p3
+  
+  S1 =~ s1 + e1
+  S1 ~~ 1*S1
+  
+  X2 + X3 ~ S1
+  S1 ~~ X1
+"
+id(panel, lav_fun = "lavaan")
+```
+

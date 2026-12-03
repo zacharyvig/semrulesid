@@ -51,6 +51,10 @@ test_models <- list(
                 type = "sem",
                 model = "L1 =~ NA*Y1 + NA*Y2 + NA*Y3\nL1 ~~ L1"
         ),
+        sem_explicit_equalities = list(
+                type = "sem",
+                model = "X1 =~ l11*a1 + l12*p1\nX2 =~ l21*a2 + l22*p2\nX3 =~ l31*a3 + l32*p3\nl11 == l21\nl21 == l31\nl12 == l22\nl22 == l32\nX1 ~~ 1*X1\nX2 ~ X1\nX3 ~ X2\na1 ~~ a2 + a3\np1 ~~ p2 + p3\nS1 =~ s1 + e1\nS1 ~~ 1*S1\nX2 + X3 ~ S1\nS1 ~~ X1"
+        ),
         sem_n_theta_fail = list(
                 type = "sem",
                 model = "L1 =~ NA*Y1 + NA*Y2\nL2 =~ NA*Y4 + NA*Y5\nL1 ~ L2\nL1 ~~ L1\nL2 ~~ L2"
@@ -93,4 +97,3 @@ test_models <- list(
                 model = "y1 | t1 + t2\ny2 | t3 + t4\ny1 ~*~ y1\ny2 ~*~ y2"
         )
 )
-
