@@ -151,6 +151,18 @@ id.data.frame <- function(x, print_msgs = TRUE, lav_fun = "sem",
       )
     }
 
+    if (has_higher_order(partable)) {
+      id_stop(
+        gettext("The two-step identification rule is currently not implemented for higher-order SEMs.")
+      )
+    }
+
+    if (has_ind_struc(partable)) {
+      id_stop(
+        gettext("The two-step identification rule is currently not implemented for SEMs where an observed indicator is connected to non-indicator variable.")
+      )
+    }
+
     partable_cfa <- sem_to_cfa(partable)
     partable_reg <- sem_to_reg(partable)
 

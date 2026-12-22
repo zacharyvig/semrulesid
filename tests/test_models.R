@@ -31,6 +31,10 @@ test_models <- list(
                 type = "cfa",
                 model = "L1 =~ Y1 + Y2 + Y3\nL2 =~ Y4 + Y5 + Y6\nL3 =~ L1 + L2"
         ),
+        sem_basic = list(
+                type = "sem",
+                model = "L1 =~ Y1 + Y2 + Y3\nL2 =~ Y4 + Y5 + Y6\nL2 ~ L1"
+        ),
         sem_two_emitted_paths_fail = list(
                 type = "sem",
                 model = "L1 =~ NA*Y1\nL1 <~ X1\nL1 ~~ NA*L1\nY1 ~~ NA*Y1\nX1 ~~ NA*X1"
@@ -66,6 +70,10 @@ test_models <- list(
         sem_negative_loading = list(
                 type = "sem",
                 model = "L1 =~ -1*Y1 + Y2 + Y3\nL1 <~ X1\nL1 ~~ L1"
+        ),
+        sem_exogenous_x_basic = list(
+                type = "sem",
+                model = "L1 =~ Y1 + Y2 + Y3\nL2 =~ Y4 + Y5 + Y6\nL2 ~ L1 + X1"
         ),
         sem_exogenous_x_pass1 = list(
                 type = "sem",

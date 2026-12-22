@@ -70,17 +70,22 @@ sem_to_cfa <- function(partable) {
 sem_to_reg <- function(partable) {
   vars <- get_partable_vars(partable, c("lv", "ov"))
   # first, drop first order indicators
-  fo_ind <- with(partable, op == "=~" & lhs %in% vars$lv & rhs %in% vars$ov)
-  partable <- partable[!fo_ind, , drop = FALSE]
-  # handle higher order factors
-  hof <- which(partable$op == "=~")
-  # switch lhs and rhs
-  lhs <- partable$rhs[hof]
-  rhs <- partable$lhs[hof]
-  partable$lhs[hof] <- lhs
-  partable$rhs[hof] <- rhs
-  # then change the operator to "~"
-  partable$op[hof] <- "~"
+  fo_ind <- with(
+    partable,
+    unique(rhs[op == "=~" & lhs %in% vars$lv & rhs %in% vars$ov])
+  )
+   # drop every row involving an indicator (loadings, residual variances,
+  # residual covariances, intercepts, ...). The latent variables are then no
+  # longer on the left of any "=~", so they are treated as observed.
+  partable <- partable[
+    !(partable$lhs %in% fo_ind | partable$rhs %in% fo_ind), ,
+    drop = FALSE
+  ]
+  # internal assertion: id2() does not currently support higher-order factors
+  if (any(partable$op == "=~")) {
+    id_stop(gettext("sem_to_reg() failed: unexpected loadings remain."),
+            internal = TRUE)
+  }
   # handle causal indicators (for future use)
   partable$op[partable$op == "<~"] <- "~"
   type <- classify_model(partable)
@@ -320,4 +325,43 @@ get_rule_level_labels <- function(type = c("codes", "labels", "order")) {
     )
     return(ord)
   }
+}
+
+#' Check if a partable has higher-order factors
+#' @noRd
+has_higher_order <- function(partable) {
+  vars <- get_partable_vars(partable, "lv")
+  any(partable$op == "=~" & partable$rhs %in% vars$lv)
+}
+
+#' Check if any indicators are used in regressions
+#' @noRd
+has_ind_reg <- function(partable) {
+  vars <- get_partable_vars(partable, c("lv", "ov"))
+  ind <- with(
+    partable,
+    unique(rhs[op == "=~" & lhs %in% vars$lv & rhs %in% vars$ov])
+  )
+  reg <- partable$op %in% c("~", "<~")
+  ind.reg <- intersect(ind, c(partable$lhs[reg], partable$rhs[reg]))
+  length(ind.reg) > 0
+}
+
+#' Check if any indicators are used in structural equations
+#' @noRd
+has_ind_struc <- function(partable) {
+  vars <- get_partable_vars(partable, c("lv", "ov"))
+  ind <- with(
+    partable,
+    unique(rhs[op == "=~" & lhs %in% vars$lv & rhs %in% vars$ov])
+  )
+  lhs.ind <- partable$lhs %in% ind
+  rhs.ind <- partable$rhs %in% ind
+  # regressions with an indicator on either side
+  reg <- partable$op %in% c("~", "<~") & (lhs.ind | rhs.ind)
+  # covariances between an indicator and a non-indicator
+  # xor excludes y1 ~~ y1 and y1 ~~ y2 when both are indicators
+  # this keeps indicator measurement error covariances
+  cov <- partable$op == "~~" & xor(lhs.ind, rhs.ind)
+  any(reg | cov)
 }

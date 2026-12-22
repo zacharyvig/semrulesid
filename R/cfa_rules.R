@@ -35,7 +35,7 @@ rule_cfa_three_indicator <- function(partable) {
   metadata <- attr(rule_cfa_three_indicator, "metadata")
   build_output <- get_output_fn(metadata = metadata)
   # retrieve attributes and variable names
-  vars <- get_partable_vars(partable, c("lv", "ov.ind", "eqs.y"))
+  vars <- get_partable_vars(partable, c("lv", "ov", "eqs.y"))
   if (length(vars$eqs.y) > 0) {
     out <- build_output(
       pass = NA,
@@ -49,7 +49,7 @@ rule_cfa_three_indicator <- function(partable) {
   }
   # tally indicators per lv
   nov.ind <- sapply(vars$lv, function(var){
-    out <- with(partable, rhs[lhs == var & rhs %in% vars$ov.ind])
+    out <- with(partable, rhs[lhs == var & op == "=~" & rhs %in% vars$ov])
     return(length(out))
   }, simplify = TRUE)
   # check for higher order cfa
@@ -133,7 +133,7 @@ rule_cfa_two_indicator <- function(partable) {
   metadata <- attr(rule_cfa_two_indicator, "metadata")
   build_output <- get_output_fn(metadata = metadata)
   # retrieve attributes and variable names
-  vars <- get_partable_vars(partable, c("lv", "ov.ind", "eqs.y"))
+  vars <- get_partable_vars(partable, c("lv", "ov", "eqs.y"))
   if (length(vars$eqs.y) > 0) {
     out <- build_output(
       pass = NA,
@@ -158,7 +158,7 @@ rule_cfa_two_indicator <- function(partable) {
   }
   # tally indicators per lv
   nov.ind <- sapply(vars$lv, function(var){
-    out <- with(partable, rhs[lhs == var & rhs %in% vars$ov.ind])
+    out <- with(partable, rhs[lhs == var & op == "=~" & rhs %in% vars$ov])
     return(length(out))
   }, simplify = TRUE)
   # check for higher order cfa

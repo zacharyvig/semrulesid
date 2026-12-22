@@ -144,3 +144,35 @@ test_that("sem_to_cfa() and sem_to_reg() produce valid partables", {
   expect_false(any(cfa_pt$op == "<~"))
   expect_false(any(reg_pt$op == "=~"))
 })
+
+test_that("sem_to_reg() leaves no observed indicators", {
+  pt <- lavaan::lavaanify(test_models$sem_basic$model)  # use the same options id2() uses
+  pt2 <- sem_to_reg(pt)
+  expect_false(any(grepl("^y", c(pt2$lhs, pt2$rhs))))
+  expect_setequal(get_partable_vars(pt2, "ov")$ov, c("L1", "L2"))
+})
+
+test_that("indicator regressions and indicator/non-indicator covariances are flagged", {
+  flagged <- c(
+    "Y1 ~ X1",       # indicator as outcome
+    "L1 ~ Y1",       # indicator as predictor
+    "Y1 ~~ X1"       # indicator/non-indicator covariance
+  )
+  for (extra in flagged) {
+    pt <- lavaan::lavaanify(paste(test_models$sem_basic$model, extra, sep = "\n"))
+    expect_true(has_ind_struc(pt), info = extra)
+    expect_error(id2(paste(test_models$sem_basic$model, extra, sep = "\n")), "indicator")
+  }
+})
+
+test_that("measurement-only extras are not flagged", {
+  ok <- c(
+    "",             # plain SEM with an exogenous observed predictor
+    "Y1 ~~ Y4",     # correlated errors across factors
+    "Y1 ~~ Y2"      # correlated errors within a factor
+  )
+  for (extra in ok) {
+    pt <- lavaan::lavaanify(paste(test_models$sem_exogenous_x_basic$model, extra, sep = "\n"))
+    expect_false(has_ind_struc(pt), info = extra)
+  }
+})
